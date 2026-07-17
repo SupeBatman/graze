@@ -38,3 +38,7 @@ export function todayDateString(now = new Date()): string {
 }
 
 export const LEGACY_STORAGE_KEY = 'graze-mvp-v1'
+
+/** Top suggestions shown before "Show more" */
+export const PRIMARY_SUGGESTION_COUNT = 3
+

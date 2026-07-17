@@ -21,6 +21,24 @@ import {
 } from '../services/auth'
 import { fetchHourSlots, fetchSuggestions } from '../services/meals'
 import {
+  countMoreSuggestions,
+  collectVisibleMealNames,
+  clearSuggestionSlot,
+  fetchAlternativesForHour,
+  fetchMoreSuggestionsForUser,
+  hasOverridesForHour,
+  resetSuggestionsForHour,
+  setSuggestionOverride,
+} from '../services/suggestionOverrides'
+import {
+  addMoreGeneration,
+  dismissMeal,
+  isGeneratedMealId,
+  removeMoreGeneration,
+  updateMoreGeneration,
+} from '../services/suggestionActions'
+import { generateSuggestion } from '../services/suggestionAi'
+import {
   fetchTodayPlan,
   planToShareText,
   removePlanItem,
@@ -76,6 +94,37 @@ type AppState = {
   sharePlanNative: () => Promise<void>
   refreshSuggestions: () => Promise<void>
   refreshPlan: () => Promise<void>
+  changeSuggestion: (
+    slotIndex: number,
+    update:
+      | { meal_id: string }
+      | { custom_name: string; custom_description?: string },
+  ) => Promise<void>
+  resetHourSuggestions: () => Promise<void>
+  loadAlternatives: (excludeIds: string[]) => Promise<Meal[]>
+  hourHasOverrides: boolean
+  moreSuggestionsCount: number
+  moreSuggestions: Meal[]
+  showMoreSuggestions: boolean
+  loadMoreSuggestions: () => Promise<void>
+  collapseMoreSuggestions: () => void
+  dismissSuggestion: (
+    mealId: string,
+    source: 'primary' | 'more',
+    slotIndex?: number,
+  ) => Promise<void>
+  regenerateSuggestion: (
+    mealId: string,
+    source: 'primary' | 'more',
+    slotIndex?: number,
+  ) => Promise<void>
+  changeMoreSuggestion: (
+    currentMealId: string,
+    update:
+      | { meal_id: string; name: string; description: string }
+      | { custom_name: string; custom_description?: string },
+  ) => Promise<void>
+  regeneratingMealId: string | null
 }
 
 const AppContext = createContext<AppState | null>(null)
@@ -101,6 +150,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [mealPlan, setMealPlan] = useState<MealPlanItem[]>([])
   const [planLoading, setPlanLoading] = useState(false)
   const [planError, setPlanError] = useState<string | null>(null)
+  const [hourHasOverrides, setHourHasOverrides] = useState(false)
+  const [moreSuggestionsCount, setMoreSuggestionsCount] = useState(0)
+  const [moreSuggestions, setMoreSuggestions] = useState<Meal[]>([])
+  const [showMoreSuggestions, setShowMoreSuggestions] = useState(false)
+  const [regeneratingMealId, setRegeneratingMealId] = useState<string | null>(null)
 
   const screen: Screen = useMemo(() => {
     if (!user) return 'sign-in'
@@ -139,14 +193,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [user])
 
+  const refreshPrimarySuggestions = useCallback(async () => {
+    if (!user || hourSlots.length === 0) return
+    const slot = hourSlots[selectedHourIndex]
+    const hour = slot?.hour ?? indexToHour(selectedHourIndex)
+    const period = slot?.period ?? ''
+    const items = await fetchSuggestions(user.id, hour, period, dietary)
+    setSuggestions(items)
+    setHourHasOverrides(await hasOverridesForHour(user.id, hour))
+    setMoreSuggestionsCount(
+      await countMoreSuggestions(user.id, hour, period, dietary),
+    )
+  }, [user, hourSlots, selectedHourIndex, dietary])
+
+  const refreshMoreList = useCallback(async () => {
+    if (!user || hourSlots.length === 0) return
+    const slot = hourSlots[selectedHourIndex]
+    const hour = slot?.hour ?? indexToHour(selectedHourIndex)
+    const period = slot?.period ?? ''
+    const items = await fetchMoreSuggestionsForUser(
+      user.id,
+      hour,
+      period,
+      dietary,
+    )
+    setMoreSuggestions(items)
+  }, [user, hourSlots, selectedHourIndex, dietary])
+
   const refreshSuggestions = useCallback(async () => {
     if (!user || hourSlots.length === 0) return
-    const hour = hourSlots[selectedHourIndex]?.hour ?? indexToHour(selectedHourIndex)
     setSuggestionsLoading(true)
     setSuggestionsError(null)
+    setShowMoreSuggestions(false)
+    setMoreSuggestions([])
     try {
-      const items = await fetchSuggestions(hour, dietary)
-      setSuggestions(items)
+      await refreshPrimarySuggestions()
     } catch (e) {
       setSuggestionsError(
         e instanceof Error ? e.message : 'Failed to load suggestions',
@@ -154,7 +235,219 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } finally {
       setSuggestionsLoading(false)
     }
+  }, [user, hourSlots, refreshPrimarySuggestions])
+
+  const changeSuggestion = useCallback(
+    async (
+      slotIndex: number,
+      update:
+        | { meal_id: string }
+        | { custom_name: string; custom_description?: string },
+    ) => {
+      if (!user || hourSlots.length === 0) return
+      const hour = hourSlots[selectedHourIndex]?.hour ?? indexToHour(selectedHourIndex)
+      if ('meal_id' in update) {
+        await setSuggestionOverride(user.id, hour, {
+          slot_index: slotIndex,
+          meal_id: update.meal_id,
+        })
+      } else {
+        await setSuggestionOverride(user.id, hour, {
+          slot_index: slotIndex,
+          custom_name: update.custom_name,
+          custom_description: update.custom_description,
+        })
+      }
+      await refreshSuggestions()
+    },
+    [user, hourSlots, selectedHourIndex, refreshSuggestions],
+  )
+
+  const resetHourSuggestions = useCallback(async () => {
+    if (!user || hourSlots.length === 0) return
+    const hour = hourSlots[selectedHourIndex]?.hour ?? indexToHour(selectedHourIndex)
+    await resetSuggestionsForHour(user.id, hour)
+    await refreshSuggestions()
+  }, [user, hourSlots, selectedHourIndex, refreshSuggestions])
+
+  const loadMoreSuggestions = useCallback(async () => {
+    if (!user || hourSlots.length === 0) return
+    const slot = hourSlots[selectedHourIndex]
+    const hour = slot?.hour ?? indexToHour(selectedHourIndex)
+    const period = slot?.period ?? ''
+    const items = await fetchMoreSuggestionsForUser(
+      user.id,
+      hour,
+      period,
+      dietary,
+    )
+    setMoreSuggestions(items)
+    setShowMoreSuggestions(true)
   }, [user, hourSlots, selectedHourIndex, dietary])
+
+  const collapseMoreSuggestions = useCallback(() => {
+    setShowMoreSuggestions(false)
+    setMoreSuggestions([])
+  }, [])
+
+  const loadAlternatives = useCallback(
+    async (excludeIds: string[]) => {
+      if (hourSlots.length === 0) return []
+      const hour = hourSlots[selectedHourIndex]?.hour ?? indexToHour(selectedHourIndex)
+      return fetchAlternativesForHour(hour, dietary, excludeIds)
+    },
+    [hourSlots, selectedHourIndex, dietary],
+  )
+
+  const dismissSuggestion = useCallback(
+    async (
+      mealId: string,
+      source: 'primary' | 'more',
+      slotIndex?: number,
+    ) => {
+      if (!user || hourSlots.length === 0) return
+      const hour = hourSlots[selectedHourIndex]?.hour ?? indexToHour(selectedHourIndex)
+      await dismissMeal(user.id, hour, mealId)
+      if (source === 'primary' && slotIndex !== undefined) {
+        await clearSuggestionSlot(user.id, hour, slotIndex)
+      }
+      if (await isGeneratedMealId(user.id, hour, mealId)) {
+        await removeMoreGeneration(user.id, hour, mealId)
+      }
+      try {
+        await refreshPrimarySuggestions()
+        if (source === 'more' && showMoreSuggestions) {
+          await refreshMoreList()
+        }
+      } catch (e) {
+        setSuggestionsError(
+          e instanceof Error ? e.message : 'Failed to update suggestions',
+        )
+      }
+    },
+    [
+      user,
+      hourSlots,
+      selectedHourIndex,
+      showMoreSuggestions,
+      refreshPrimarySuggestions,
+      refreshMoreList,
+    ],
+  )
+
+  const regenerateSuggestion = useCallback(
+    async (
+      mealId: string,
+      source: 'primary' | 'more',
+      slotIndex?: number,
+    ) => {
+      if (!user || hourSlots.length === 0) return
+      const slot = hourSlots[selectedHourIndex]
+      const hour = slot?.hour ?? indexToHour(selectedHourIndex)
+      const period = slot?.period ?? ''
+      setRegeneratingMealId(mealId)
+      try {
+        const excludeNames = await collectVisibleMealNames(
+          user.id,
+          hour,
+          period,
+          dietary,
+        )
+        const generated = await generateSuggestion({
+          hour,
+          period,
+          restrictions: dietary,
+          excludeNames,
+        })
+        if (source === 'primary' && slotIndex !== undefined) {
+          await setSuggestionOverride(user.id, hour, {
+            slot_index: slotIndex,
+            custom_name: generated.name,
+            custom_description: generated.description,
+          })
+        } else if (source === 'more') {
+          if (await isGeneratedMealId(user.id, hour, mealId)) {
+            await updateMoreGeneration(
+              user.id,
+              hour,
+              mealId,
+              generated.name,
+              generated.description,
+            )
+          } else {
+            await dismissMeal(user.id, hour, mealId)
+            await addMoreGeneration(
+              user.id,
+              hour,
+              generated.name,
+              generated.description,
+            )
+          }
+        }
+        await refreshPrimarySuggestions()
+        if (source === 'more' && showMoreSuggestions) {
+          await refreshMoreList()
+        }
+      } catch (e) {
+        setSuggestionsError(
+          e instanceof Error ? e.message : 'Failed to regenerate suggestion',
+        )
+      } finally {
+        setRegeneratingMealId(null)
+      }
+    },
+    [
+      user,
+      hourSlots,
+      selectedHourIndex,
+      dietary,
+      showMoreSuggestions,
+      refreshPrimarySuggestions,
+      refreshMoreList,
+    ],
+  )
+
+  const changeMoreSuggestion = useCallback(
+    async (
+      currentMealId: string,
+      update:
+        | { meal_id: string; name: string; description: string }
+        | { custom_name: string; custom_description?: string },
+    ) => {
+      if (!user || hourSlots.length === 0) return
+      const hour = hourSlots[selectedHourIndex]?.hour ?? indexToHour(selectedHourIndex)
+      const name = 'meal_id' in update ? update.name : update.custom_name
+      const description =
+        'meal_id' in update
+          ? update.description
+          : (update.custom_description ?? '')
+
+      if (await isGeneratedMealId(user.id, hour, currentMealId)) {
+        await updateMoreGeneration(
+          user.id,
+          hour,
+          currentMealId,
+          name,
+          description,
+        )
+      } else {
+        await dismissMeal(user.id, hour, currentMealId)
+        await addMoreGeneration(user.id, hour, name, description)
+      }
+      await refreshPrimarySuggestions()
+      if (showMoreSuggestions) {
+        await refreshMoreList()
+      }
+    },
+    [
+      user,
+      hourSlots,
+      selectedHourIndex,
+      showMoreSuggestions,
+      refreshPrimarySuggestions,
+      refreshMoreList,
+    ],
+  )
 
   useEffect(() => {
     if (!isBackendConfigured()) {
@@ -414,6 +707,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       sharePlanNative,
       refreshSuggestions,
       refreshPlan,
+      changeSuggestion,
+      resetHourSuggestions,
+      loadAlternatives,
+      hourHasOverrides,
+      moreSuggestionsCount,
+      moreSuggestions,
+      showMoreSuggestions,
+      loadMoreSuggestions,
+      collapseMoreSuggestions,
+      dismissSuggestion,
+      regenerateSuggestion,
+      changeMoreSuggestion,
+      regeneratingMealId,
     }),
     [
       screen,
@@ -447,6 +753,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       sharePlanNative,
       refreshSuggestions,
       refreshPlan,
+      changeSuggestion,
+      resetHourSuggestions,
+      loadAlternatives,
+      hourHasOverrides,
+      moreSuggestionsCount,
+      moreSuggestions,
+      showMoreSuggestions,
+      loadMoreSuggestions,
+      collapseMoreSuggestions,
+      dismissSuggestion,
+      regenerateSuggestion,
+      changeMoreSuggestion,
+      regeneratingMealId,
     ],
   )
 

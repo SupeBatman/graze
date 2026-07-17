@@ -17,6 +17,7 @@ dist-ssr
 # Capacitor iOS
 ios/App/Pods/
 ios/DerivedData/
+ios/DerivedData-*/
 ios/App/App/public/
 
 # Editor directories and files

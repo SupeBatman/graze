@@ -1,9 +1,9 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import { SEED_MEALS } from '../data/seedMeals'
-import type { Meal, MealPlanItem, MealSeed, Profile } from '../lib/types'
+import type { Meal, MealPlanItem, MealSeed, Profile, SuggestionDismissal, SuggestionGeneration, SuggestionOverride } from '../lib/types'
 
 const DB_NAME = 'graze-local'
-const DB_VERSION = 1
+const DB_VERSION = 3
 
 interface GrazeDB extends DBSchema {
   meals: {
@@ -19,6 +19,21 @@ interface GrazeDB extends DBSchema {
     key: string
     value: MealPlanItem
     indexes: { 'by_user_date': [string, string] }
+  }
+  suggestion_overrides: {
+    key: string
+    value: SuggestionOverride
+    indexes: { 'by_user_hour': [string, number] }
+  }
+  suggestion_dismissals: {
+    key: string
+    value: SuggestionDismissal
+    indexes: { 'by_user_hour': [string, number]; 'by_user_hour_meal': [string, number, string] }
+  }
+  suggestion_generations: {
+    key: string
+    value: SuggestionGeneration
+    indexes: { 'by_user_hour': [string, number] }
   }
 }
 
@@ -49,14 +64,42 @@ async function seedMealsIfEmpty(db: IDBPDatabase<GrazeDB>) {
 export async function getLocalDb(): Promise<IDBPDatabase<GrazeDB>> {
   if (!dbPromise) {
     dbPromise = openDB<GrazeDB>(DB_NAME, DB_VERSION, {
-      upgrade(db) {
-        const meals = db.createObjectStore('meals', { keyPath: 'id' })
-        meals.createIndex('hour', 'hour')
-
-        db.createObjectStore('profiles', { keyPath: 'id' })
-
-        const plans = db.createObjectStore('meal_plan_items', { keyPath: 'id' })
-        plans.createIndex('by_user_date', ['user_id', 'plan_date'])
+      upgrade(db, oldVersion, _newVersion, transaction) {
+        if (oldVersion < 1) {
+          const meals = db.createObjectStore('meals', { keyPath: 'id' })
+          meals.createIndex('hour', 'hour')
+          db.createObjectStore('profiles', { keyPath: 'id' })
+          const plans = db.createObjectStore('meal_plan_items', { keyPath: 'id' })
+          plans.createIndex('by_user_date', ['user_id', 'plan_date'])
+        }
+        if (oldVersion < 2) {
+          if (!db.objectStoreNames.contains('suggestion_overrides')) {
+            const overrides = db.createObjectStore('suggestion_overrides', {
+              keyPath: 'id',
+            })
+            overrides.createIndex('by_user_hour', ['user_id', 'hour'])
+          }
+        }
+        if (oldVersion < 3) {
+          if (!db.objectStoreNames.contains('suggestion_dismissals')) {
+            const dismissals = db.createObjectStore('suggestion_dismissals', {
+              keyPath: 'id',
+            })
+            dismissals.createIndex('by_user_hour', ['user_id', 'hour'])
+            dismissals.createIndex('by_user_hour_meal', [
+              'user_id',
+              'hour',
+              'meal_id',
+            ])
+          }
+          if (!db.objectStoreNames.contains('suggestion_generations')) {
+            const generations = db.createObjectStore('suggestion_generations', {
+              keyPath: 'id',
+            })
+            generations.createIndex('by_user_hour', ['user_id', 'hour'])
+          }
+        }
+        void transaction
       },
     }).then(async (db) => {
       await seedMealsIfEmpty(db)
@@ -125,3 +168,107 @@ export async function deletePlanItem(itemId: string): Promise<void> {
   const db = await getLocalDb()
   await db.delete('meal_plan_items', itemId)
 }
+
+export async function getMealById(id: string): Promise<Meal | null> {
+  const db = await getLocalDb()
+  return (await db.get('meals', id)) ?? null
+}
+
+export async function getOverridesForHour(
+  userId: string,
+  hour: number,
+): Promise<SuggestionOverride[]> {
+  const db = await getLocalDb()
+  const rows = await db.getAllFromIndex('suggestion_overrides', 'by_user_hour', [
+    userId,
+    hour,
+  ])
+  return rows.sort((a, b) => a.slot_index - b.slot_index)
+}
+
+export async function putOverride(row: SuggestionOverride): Promise<void> {
+  const db = await getLocalDb()
+  const existing = await getOverridesForHour(row.user_id, row.hour)
+  const duplicate = existing.find((o) => o.slot_index === row.slot_index)
+  if (duplicate) {
+    await db.delete('suggestion_overrides', duplicate.id)
+  }
+  await db.put('suggestion_overrides', row)
+}
+
+export async function deleteOverrideForHour(
+  userId: string,
+  hour: number,
+): Promise<void> {
+  const db = await getLocalDb()
+  const rows = await getOverridesForHour(userId, hour)
+  const tx = db.transaction('suggestion_overrides', 'readwrite')
+  for (const row of rows) {
+    await tx.store.delete(row.id)
+  }
+  await tx.done
+}
+
+export async function deleteOverrideSlot(
+  userId: string,
+  hour: number,
+  slotIndex: number,
+): Promise<void> {
+  const db = await getLocalDb()
+  const rows = await getOverridesForHour(userId, hour)
+  const row = rows.find((o) => o.slot_index === slotIndex)
+  if (row) await db.delete('suggestion_overrides', row.id)
+}
+
+export async function getDismissalsForHour(
+  userId: string,
+  hour: number,
+): Promise<SuggestionDismissal[]> {
+  const db = await getLocalDb()
+  return db.getAllFromIndex('suggestion_dismissals', 'by_user_hour', [
+    userId,
+    hour,
+  ])
+}
+
+export async function addDismissal(row: SuggestionDismissal): Promise<void> {
+  const db = await getLocalDb()
+  const existing = await db.getAllFromIndex(
+    'suggestion_dismissals',
+    'by_user_hour_meal',
+    [row.user_id, row.hour, row.meal_id],
+  )
+  if (existing.length > 0) return
+  await db.put('suggestion_dismissals', row)
+}
+
+export async function getGenerationsForHour(
+  userId: string,
+  hour: number,
+): Promise<SuggestionGeneration[]> {
+  const db = await getLocalDb()
+  const rows = await db.getAllFromIndex('suggestion_generations', 'by_user_hour', [
+    userId,
+    hour,
+  ])
+  return rows.sort(
+    (a, b) =>
+      new Date(a.created_at ?? 0).getTime() - new Date(b.created_at ?? 0).getTime(),
+  )
+}
+
+export async function addGeneration(row: SuggestionGeneration): Promise<void> {
+  const db = await getLocalDb()
+  await db.put('suggestion_generations', row)
+}
+
+export async function deleteGeneration(id: string): Promise<void> {
+  const db = await getLocalDb()
+  await db.delete('suggestion_generations', id)
+}
+
+export async function updateGeneration(row: SuggestionGeneration): Promise<void> {
+  const db = await getLocalDb()
+  await db.put('suggestion_generations', row)
+}
+

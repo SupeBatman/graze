@@ -58,3 +58,38 @@ export type LegacyPersisted = {
   notificationsEnabled?: boolean
   onboardingComplete?: boolean
 }
+
+export type SuggestionOverride = {
+  id: string
+  user_id: string
+  hour: number
+  slot_index: number
+  meal_id: string | null
+  custom_name: string | null
+  custom_description: string | null
+  updated_at?: string
+}
+
+export type SuggestionSlotInput = {
+  slot_index: number
+  meal_id?: string | null
+  custom_name?: string
+  custom_description?: string
+}
+
+export type SuggestionDismissal = {
+  id: string
+  user_id: string
+  hour: number
+  meal_id: string
+  created_at?: string
+}
+
+export type SuggestionGeneration = {
+  id: string
+  user_id: string
+  hour: number
+  name: string
+  description: string
+  created_at?: string
+}

@@ -2,11 +2,8 @@ import { formatHourLabel } from '../lib/constants'
 import { isLocalMode } from '../lib/dataMode'
 import { getSupabase } from '../lib/supabase'
 import type { HourSlot, Meal } from '../lib/types'
-import {
-  filterMeals,
-  getAllMeals,
-  getMealsByHour,
-} from '../local/db'
+import { getAllMeals } from '../local/db'
+import { fetchSuggestionsForUser } from './suggestionOverrides'
 
 export async function fetchHourSlots(): Promise<HourSlot[]> {
   if (isLocalMode()) {
@@ -40,20 +37,10 @@ export async function fetchHourSlots(): Promise<HourSlot[]> {
 }
 
 export async function fetchSuggestions(
+  userId: string,
   hour: number,
+  period: string,
   restrictions: string[],
 ): Promise<Meal[]> {
-  if (isLocalMode()) {
-    const meals = await getMealsByHour(hour)
-    return filterMeals(meals, restrictions)
-  }
-
-  const supabase = getSupabase()
-  const { data, error } = await supabase.rpc('get_suggestions', {
-    p_hour: hour,
-    p_restrictions: restrictions,
-  })
-
-  if (error) throw error
-  return (data ?? []) as Meal[]
+  return fetchSuggestionsForUser(userId, hour, period, restrictions)
 }
