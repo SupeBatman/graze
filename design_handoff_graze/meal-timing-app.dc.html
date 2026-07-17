@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<style>
+  body{margin:0;background:#f0eee9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  .dv-turn{padding:40px 44px 60px;border-bottom:1px solid rgba(0,0,0,.08)}
+  .dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 22px}
+  .dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#0d0d0d;color:#fff;border-radius:4px;text-decoration:none}
+  .dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}
+  .dv-opts{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+  .dv-opt{flex:none;display:flex;flex-direction:column;gap:9px}
+  .dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}
+  .dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)}
+  .dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5);max-width:640px}
+  * { box-sizing: border-box; }
+  .app-row{cursor:pointer}
+  .app-row:hover{opacity:.85}
+  ::-webkit-scrollbar{width:0;height:0}
+</style>
+</helmet>
+
+<section class="dv-turn" id="t3">
+  <div class="dv-thd"><a class="dv-tid" href="#t3">3</a><span class="dv-tname">Full app flow — onboarding through settings</span></div>
+  <div class="dv-opts">
+
+    <div class="dv-opt" id="3e">
+      <div class="dv-olabel"><a class="dv-oid" href="#3e">3e</a>Sign in</div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="390,844">
+        <div style="display:flex;flex-direction:column;height:100%;background:#fff">
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 28px">
+            <svg width="64" height="64" viewBox="0 0 120 120" style="display:block;margin:0 auto 16px"><rect x="4" y="4" width="112" height="112" rx="26" fill="#0d0d0d"></rect><path d="M 88 42 A 32 32 0 1 0 91.5 62 L 60 62 L 60 47" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2,-2)"></path></svg>
+            <div style="font-size:30px;font-weight:700;color:#0d0d0d;text-align:center;margin-bottom:6px">Graze</div>
+            <div style="font-size:14px;color:#8e8ea0;text-align:center;margin-bottom:40px">Know what to eat, any time of day.</div>
+            <div class="app-row" style="display:flex;align-items:center;justify-content:center;gap:8px;background:#0d0d0d;color:#fff;padding:14px;border-radius:12px;font-size:15px;font-weight:600;margin-bottom:14px">
+              <svg width="16" height="16" viewBox="0 0 384 512" fill="#fff"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-14.9 0-49.3-19.7-76.6-19.7C63.6 141 4 184.8 4 273.5q0 39.1 14.4 80.6c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.6 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.9-90-61.9-91.3zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"></path></svg>
+              <span>Sign in with Apple</span>
+            </div>
+            <div style="text-align:center;font-size:13px;color:#8e8ea0">or continue with email</div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <div class="dv-opt" id="3a">
+      <div class="dv-olabel"><a class="dv-oid" href="#3a">3a</a>Onboarding — dietary restrictions</div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="390,844">
+        <div style="display:flex;flex-direction:column;height:100%;background:#fff">
+          <div style="flex:1;overflow-y:auto;padding:90px 24px 24px">
+            <div style="font-size:24px;font-weight:700;color:#0d0d0d;margin-bottom:8px">What do you eat?</div>
+            <div style="font-size:14px;color:#8e8ea0;line-height:1.5;margin-bottom:24px">Tell us about any dietary restrictions so we only suggest meals that work for you.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ dietaryRows }}" as="d" hint-placeholder-count="6">
+                <div class="app-row" onClick="{{ d.toggle }}" style="padding:10px 16px;border-radius:20px;background:{{ d.bg }};border:1px solid {{ d.border }};font-size:14px;font-weight:600;color:{{ d.textColor }}">{{ d.name }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="padding:14px 24px 40px">
+            <div class="app-row" style="background:#0d0d0d;color:#fff;text-align:center;padding:15px;border-radius:12px;font-size:15px;font-weight:700">Continue</div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <div class="dv-opt" id="3b">
+      <div class="dv-olabel"><a class="dv-oid" href="#3b">3b</a>Home</div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="390,844">
+        <div style="display:flex;flex-direction:column;height:100%;background:#fff">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:54px 18px 10px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <svg width="24" height="24" viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="26" fill="#0d0d0d"></rect><path d="M 88 42 A 32 32 0 1 0 91.5 62 L 60 62 L 60 47" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2,-2)"></path></svg>
+              <span style="font-size:19px;font-weight:700;color:#0d0d0d;letter-spacing:-0.3px">Graze</span>
+            </div>
+            <div style="display:flex;gap:14px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 8v5l-4 2v-7z"></path></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><path d="M18 8v6M15 11h6"></path></svg>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;overflow:hidden;border-top:1px solid #ececec">
+            <div style="width:132px;flex-shrink:0;overflow-y:auto;padding:8px;border-right:1px solid #ececec">
+              <sc-for list="{{ hoursB }}" as="row" hint-placeholder-count="18">
+                <div class="app-row" onClick="{{ row.select }}" style="padding:10px 10px;border-radius:10px;margin-bottom:3px;background:{{ row.rowBg }}">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="font-size:13px;font-weight:700;color:{{ row.textColor }}">{{ row.label }}</span>
+                    <sc-if value="{{ row.isNow }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;background:{{ row.nowBadgeBg }};color:{{ row.nowBadgeText }}">NOW</span>
+                    </sc-if>
+                  </div>
+                  <div style="font-size:11px;color:{{ row.subColor }};margin-top:1px">{{ row.period }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="flex:1;overflow-y:auto;padding:18px 18px 24px">
+              <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px">{{ selectedB.period }}</div>
+              <div style="font-size:20px;font-weight:700;color:#0d0d0d;margin-bottom:14px">{{ selectedB.label }}</div>
+              <sc-for list="{{ selectedB.items }}" as="it" hint-placeholder-count="3">
+                <div style="padding:12px 0;border-bottom:1px solid #ececec">
+                  <div style="font-size:15px;font-weight:600;color:#0d0d0d;margin-bottom:3px">{{ it.name }}</div>
+                  <div style="font-size:13px;color:#8e8ea0;line-height:1.4">{{ it.desc }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-around;padding:10px 0 26px;border-top:1px solid #ececec">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"></path><path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9"></path></svg>
+              <span style="font-size:10px;font-weight:700;color:#0d0d0d">Home</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#b5b5b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16"></path><path d="M9 14l2 2 4-4"></path></svg>
+              <span style="font-size:10px;font-weight:600;color:#b5b5b5">Plan</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#b5b5b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L16 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.6 2 3.4 2.3-.9a7 7 0 0 0 2 1.2L10 21h4l.4-2.5a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.6a7 7 0 0 0 .1-1.2z"></path></svg>
+              <span style="font-size:10px;font-weight:600;color:#b5b5b5">Settings</span>
+            </div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <div class="dv-opt" id="3c">
+      <div class="dv-olabel"><a class="dv-oid" href="#3c">3c</a>Meal plan</div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="390,844">
+        <div style="display:flex;flex-direction:column;height:100%;background:#fff">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:54px 18px 10px">
+            <div style="font-size:19px;font-weight:700;color:#0d0d0d;letter-spacing:-0.3px;white-space:nowrap">Meal Plan</div>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"></path><path d="M7 8l5-5 5 5"></path><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:4px 18px 24px;border-top:1px solid #ececec">
+            <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin:16px 0 8px">Today</div>
+            <sc-for list="{{ planRows }}" as="row" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ececec">
+                <div style="width:52px;font-size:12.5px;font-weight:600;color:#8e8ea0;flex-shrink:0">{{ row.time }}</div>
+                <div style="flex:1">
+                  <div style="font-size:15px;font-weight:600;color:#0d0d0d">{{ row.name }}</div>
+                  <div style="font-size:12px;color:#8e8ea0">{{ row.period }}</div>
+                </div>
+              </div>
+            </sc-for>
+            <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin:22px 0 10px">Shared with</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">
+              <sc-for list="{{ contactRows }}" as="c" hint-placeholder-count="4">
+                <div class="app-row" onClick="{{ c.toggle }}" style="display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:20px;background:{{ c.bg }};border:1px solid {{ c.border }}">
+                  <div style="width:24px;height:24px;border-radius:50%;background:{{ c.avatarBg }};color:{{ c.avatarColor }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">{{ c.initials }}</div>
+                  <span style="font-size:13px;font-weight:600;color:{{ c.textColor }}">{{ c.name }}</span>
+                  <sc-if value="{{ c.isShared }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#0d0d0d">&#10003;</span></sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <div class="app-row" onClick="{{ onShare }}" style="background:#0d0d0d;color:#fff;text-align:center;padding:14px;border-radius:12px;font-size:15px;font-weight:700">{{ shareLabel }}</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-around;padding:10px 0 26px;border-top:1px solid #ececec">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#b5b5b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"></path><path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9"></path></svg>
+              <span style="font-size:10px;font-weight:600;color:#b5b5b5">Home</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16"></path><path d="M9 14l2 2 4-4"></path></svg>
+              <span style="font-size:10px;font-weight:700;color:#0d0d0d">Plan</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#b5b5b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L16 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.6 2 3.4 2.3-.9a7 7 0 0 0 2 1.2L10 21h4l.4-2.5a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.6a7 7 0 0 0 .1-1.2z"></path></svg>
+              <span style="font-size:10px;font-weight:600;color:#b5b5b5">Settings</span>
+            </div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <div class="dv-opt" id="3d">
+      <div class="dv-olabel"><a class="dv-oid" href="#3d">3d</a>Settings</div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="390,844">
+        <div style="display:flex;flex-direction:column;height:100%;background:#fff">
+          <div style="display:flex;align-items:center;padding:54px 18px 10px">
+            <div style="font-size:19px;font-weight:700;color:#0d0d0d;letter-spacing:-0.3px">Settings</div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:4px 18px 24px;border-top:1px solid #ececec">
+            <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin:16px 0 8px">Dietary restrictions</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px">
+              <sc-for list="{{ dietaryRows }}" as="d" hint-placeholder-count="6">
+                <div class="app-row" onClick="{{ d.toggle }}" style="padding:8px 14px;border-radius:20px;background:{{ d.bg }};border:1px solid {{ d.border }};font-size:13px;font-weight:600;color:{{ d.textColor }}">{{ d.name }}</div>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px">Account</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #ececec">
+              <span style="font-size:15px;color:#0d0d0d">Notifications</span>
+              <div style="width:40px;height:24px;border-radius:14px;background:#0d0d0d;position:relative">
+                <div style="width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:2px;right:2px"></div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #ececec">
+              <span style="font-size:15px;color:#0d0d0d">Invite a friend</span>
+              <span style="font-size:15px;color:#c7c7c7">&#8250;</span>
+            </div>
+            <div style="padding:13px 0">
+              <span style="font-size:15px;color:#c0392b">Sign out</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-around;padding:10px 0 26px;border-top:1px solid #ececec">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#b5b5b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"></path><path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9"></path></svg>
+              <span style="font-size:10px;font-weight:600;color:#b5b5b5">Home</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#b5b5b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16"></path><path d="M9 14l2 2 4-4"></path></svg>
+              <span style="font-size:10px;font-weight:600;color:#b5b5b5">Plan</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L16 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.6 2 3.4 2.3-.9a7 7 0 0 0 2 1.2L10 21h4l.4-2.5a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.6a7 7 0 0 0 .1-1.2z"></path></svg>
+              <span style="font-size:10px;font-weight:700;color:#0d0d0d">Settings</span>
+            </div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "wire the tab bar so tapping Plan/Settings actually switches screens" · "add an item-detail sheet when tapping a meal" · "add a name field to invite someone new to the plan"</p>
+</section>
+
+<section class="dv-turn" id="t2">
+  <div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Create & share a meal plan</span></div>
+  <div class="dv-opts">
+    <div class="dv-opt" id="2a">
+      <div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Plan screen with shared-with collaborators</div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="390,844">
+        <div style="display:flex;flex-direction:column;height:100%;background:#fff">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:54px 18px 10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:18px;color:#0d0d0d">&#8249;</span>
+              <div style="font-size:19px;font-weight:700;color:#0d0d0d;letter-spacing:-0.3px;white-space:nowrap">Meal Plan</div>
+            </div>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"></path><path d="M7 8l5-5 5 5"></path><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:4px 18px 24px;border-top:1px solid #ececec">
+            <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin:16px 0 8px">Today</div>
+            <sc-for list="{{ planRows }}" as="row" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ececec">
+                <div style="width:52px;font-size:12.5px;font-weight:600;color:#8e8ea0;flex-shrink:0">{{ row.time }}</div>
+                <div style="flex:1">
+                  <div style="font-size:15px;font-weight:600;color:#0d0d0d">{{ row.name }}</div>
+                  <div style="font-size:12px;color:#8e8ea0">{{ row.period }}</div>
+                </div>
+              </div>
+            </sc-for>
+
+            <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin:22px 0 10px">Shared with</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">
+              <sc-for list="{{ contactRows }}" as="c" hint-placeholder-count="4">
+                <div class="app-row" onClick="{{ c.toggle }}" style="display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:20px;background:{{ c.bg }};border:1px solid {{ c.border }}">
+                  <div style="width:24px;height:24px;border-radius:50%;background:{{ c.avatarBg }};color:{{ c.avatarColor }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">{{ c.initials }}</div>
+                  <span style="font-size:13px;font-weight:600;color:{{ c.textColor }}">{{ c.name }}</span>
+                  <sc-if value="{{ c.isShared }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#0d0d0d">&#10003;</span></sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <div style="font-size:12.5px;color:#8e8ea0;margin-bottom:18px">Tap a name to add or remove them from this plan.</div>
+
+            <div class="app-row" onClick="{{ onShare }}" style="background:#0d0d0d;color:#fff;text-align:center;padding:14px;border-radius:12px;font-size:15px;font-weight:700">{{ shareLabel }}</div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+  </div>
+  <p class="dv-next">Try next: "add a name-entry field to invite someone new" · "show what <a class="dv-oid" href="#2a">2a</a> looks like from a collaborator's side" · "let people vote on plan items"</p>
+</section>
+
+<section class="dv-turn" id="t1">
+  <div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Eat-now app — three timeline layouts</span></div>
+  <div class="dv-opts">
+
+    <div class="dv-opt" id="1a">
+      <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Sidebar rail + card list</div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="390,844">
+        <div style="display:flex;flex-direction:column;height:100%;background:#fff">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:54px 18px 10px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <svg width="24" height="24" viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="26" fill="#0d0d0d"></rect><path d="M 88 42 A 32 32 0 1 0 91.5 62 L 60 62 L 60 47" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2,-2)"></path></svg>
+              <span style="font-size:19px;font-weight:700;color:#0d0d0d;letter-spacing:-0.3px">Graze</span>
+            </div>
+            <div style="display:flex;gap:14px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 8v5l-4 2v-7z"></path></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><path d="M18 8v6M15 11h6"></path></svg>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;overflow:hidden;border-top:1px solid #ececec">
+            <div style="width:74px;flex-shrink:0;overflow-y:auto;padding:10px 0;border-right:1px solid #ececec">
+              <sc-for list="{{ hoursA }}" as="row" hint-placeholder-count="18">
+                <div class="app-row" onClick="{{ row.select }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:{{ row.dotBg }};box-shadow:{{ row.dotShadow }}"></div>
+                  <div style="font-size:11.5px;font-weight:{{ row.labelWeight }};color:{{ row.labelColor }}">{{ row.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="flex:1;overflow-y:auto;padding:18px 18px 24px">
+              <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px">{{ selectedA.period }}<sc-if value="{{ selectedA.isNow }}"> · Now</sc-if></div>
+              <div style="font-size:22px;font-weight:700;color:#0d0d0d;margin-bottom:16px">What to eat at {{ selectedA.label }}</div>
+              <sc-for list="{{ selectedA.items }}" as="it" hint-placeholder-count="3">
+                <div style="border:1px solid #ececec;border-radius:12px;padding:14px 16px;margin-bottom:10px">
+                  <div style="font-size:15px;font-weight:600;color:#0d0d0d;margin-bottom:3px">{{ it.name }}</div>
+                  <div style="font-size:13px;color:#8e8ea0;line-height:1.4">{{ it.desc }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <div class="dv-opt" id="1b">
+      <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Wide hour list + plain rows</div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="390,844">
+        <div style="display:flex;flex-direction:column;height:100%;background:#fff">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:54px 18px 10px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <svg width="24" height="24" viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="26" fill="#0d0d0d"></rect><path d="M 88 42 A 32 32 0 1 0 91.5 62 L 60 62 L 60 47" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2,-2)"></path></svg>
+              <span style="font-size:19px;font-weight:700;color:#0d0d0d;letter-spacing:-0.3px">Graze</span>
+            </div>
+            <div style="display:flex;gap:14px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 8v5l-4 2v-7z"></path></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><path d="M18 8v6M15 11h6"></path></svg>
+            </div>
+          </div>
+          <div style="flex:1;display:flex;overflow:hidden;border-top:1px solid #ececec">
+            <div style="width:132px;flex-shrink:0;overflow-y:auto;padding:8px;border-right:1px solid #ececec">
+              <sc-for list="{{ hoursB }}" as="row" hint-placeholder-count="18">
+                <div class="app-row" onClick="{{ row.select }}" style="padding:10px 10px;border-radius:10px;margin-bottom:3px;background:{{ row.rowBg }}">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <span style="font-size:13px;font-weight:700;color:{{ row.textColor }}">{{ row.label }}</span>
+                    <sc-if value="{{ row.isNow }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;background:{{ row.nowBadgeBg }};color:{{ row.nowBadgeText }}">NOW</span>
+                    </sc-if>
+                  </div>
+                  <div style="font-size:11px;color:{{ row.subColor }};margin-top:1px">{{ row.period }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="flex:1;overflow-y:auto;padding:18px 18px 24px">
+              <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px">{{ selectedB.period }}</div>
+              <div style="font-size:20px;font-weight:700;color:#0d0d0d;margin-bottom:14px">{{ selectedB.label }}</div>
+              <sc-for list="{{ selectedB.items }}" as="it" hint-placeholder-count="3">
+                <div style="padding:12px 0;border-bottom:1px solid #ececec">
+                  <div style="font-size:15px;font-weight:600;color:#0d0d0d;margin-bottom:3px">{{ it.name }}</div>
+                  <div style="font-size:13px;color:#8e8ea0;line-height:1.4">{{ it.desc }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+    <div class="dv-opt" id="1c">
+      <div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Hero + expandable agenda</div>
+      <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="390,844">
+        <div style="display:flex;flex-direction:column;height:100%;background:#fff">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:54px 18px 10px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <svg width="24" height="24" viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="26" fill="#0d0d0d"></rect><path d="M 88 42 A 32 32 0 1 0 91.5 62 L 60 62 L 60 47" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(2,-2)"></path></svg>
+              <span style="font-size:19px;font-weight:700;color:#0d0d0d;letter-spacing:-0.3px">Graze</span>
+            </div>
+            <div style="display:flex;gap:14px">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 8v5l-4 2v-7z"></path></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><path d="M18 8v6M15 11h6"></path></svg>
+            </div>
+          </div>
+          <div style="flex:1;overflow-y:auto;padding:0 18px 24px;border-top:1px solid #ececec">
+            <div style="background:#0d0d0d;border-radius:16px;padding:18px 18px;margin:16px 0 20px;color:#fff">
+              <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Right now · {{ nowData.label }}</div>
+              <div style="font-size:18px;font-weight:700;margin-bottom:12px">{{ nowData.period }}</div>
+              <sc-for list="{{ nowItemsTop }}" as="it" hint-placeholder-count="2">
+                <div style="margin-bottom:8px">
+                  <div style="font-size:14px;font-weight:600">{{ it.name }}</div>
+                  <div style="font-size:12.5px;color:rgba(255,255,255,.6)">{{ it.desc }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;font-weight:600;color:#8e8ea0;text-transform:uppercase;letter-spacing:0.5px;margin:4px 0 8px">Full day</div>
+            <sc-for list="{{ dataC }}" as="row" hint-placeholder-count="18">
+              <div style="border-bottom:1px solid #ececec">
+                <div class="app-row" onClick="{{ row.toggle }}" style="display:flex;align-items:center;justify-content:space-between;padding:12px 2px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:14px;font-weight:700;color:#0d0d0d;width:52px;display:inline-block">{{ row.label }}</span>
+                    <span style="font-size:12.5px;color:#8e8ea0">{{ row.period }}</span>
+                    <sc-if value="{{ row.isNow }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;background:#0d0d0d;color:#fff">NOW</span>
+                    </sc-if>
+                  </div>
+                  <span style="font-size:13px;color:#8e8ea0;transform:{{ row.chevronRotate }};transition:transform .15s;display:inline-block">&#8250;</span>
+                </div>
+                <sc-if value="{{ row.isExpanded }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding:0 2px 14px 60px">
+                    <sc-for list="{{ row.items }}" as="it" hint-placeholder-count="3">
+                      <div style="margin-bottom:10px">
+                        <div style="font-size:14px;font-weight:600;color:#0d0d0d">{{ it.name }}</div>
+                        <div style="font-size:12.5px;color:#8e8ea0">{{ it.desc }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </x-import>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "combine <a class="dv-oid" href="#1a">1a</a>'s rail with <a class="dv-oid" href="#1c">1c</a>'s hero card" · "add the dietary-restrictions settings screen" · "add a meal-plan sharing screen for <a class="dv-oid" href="#1b">1b</a>"</p>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const RAW = [
+  {h:6,label:'6 AM',period:'Breakfast',items:[
+    {name:'Overnight oats & berries',desc:'Rolled oats soaked in oat milk, mixed berries, chia'},
+    {name:'Coconut yogurt parfait',desc:'Dairy-free coconut yogurt, granola, honey drizzle'},
+    {name:'Black coffee & banana',desc:'Fastest option, grab and go'}]},
+  {h:7,label:'7 AM',period:'Breakfast',items:[
+    {name:'Avocado toast',desc:'Whole grain toast, smashed avocado, chili flake'},
+    {name:'Scrambled eggs & spinach',desc:'Two eggs, wilted spinach, black pepper'},
+    {name:'Smoothie bowl',desc:'Frozen fruit blend topped with seeds'}]},
+  {h:8,label:'8 AM',period:'Breakfast',items:[
+    {name:'Whole grain cereal',desc:'High-fiber cereal with milk of choice'},
+    {name:'Breakfast burrito',desc:'Eggs, black beans, salsa, tortilla'},
+    {name:'Chia pudding',desc:'Chia seeds soaked in almond milk, mango'}]},
+  {h:9,label:'9 AM',period:'Brunch',items:[
+    {name:'Fruit salad',desc:'Seasonal fruit, mint, lime'},
+    {name:'Protein bar',desc:'On-the-go, 15g protein'},
+    {name:'Hard-boiled eggs',desc:'Two eggs, sea salt'}]},
+  {h:10,label:'10 AM',period:'Snack',items:[
+    {name:'Almonds & apple slices',desc:'Handful of almonds, sliced apple'},
+    {name:'Coconut yogurt',desc:'Dairy-free, plain, small cup'},
+    {name:'Rice cakes & peanut butter',desc:'Two cakes, thin spread'}]},
+  {h:11,label:'11 AM',period:'Snack',items:[
+    {name:'Veggie soup cup',desc:'Light broth, mixed vegetables'},
+    {name:'Hummus & carrots',desc:'Classic dip, raw carrot sticks'},
+    {name:'Trail mix',desc:'Nuts, seeds, dried fruit'}]},
+  {h:12,label:'12 PM',period:'Lunch',items:[
+    {name:'Grilled chicken salad',desc:'Mixed greens, chicken, light vinaigrette'},
+    {name:'Turkey & avocado wrap',desc:'Whole wheat wrap, lean turkey'},
+    {name:'Quinoa bowl',desc:'Quinoa, chickpeas, roasted veg'}]},
+  {h:13,label:'1 PM',period:'Lunch',items:[
+    {name:'Buddha bowl',desc:'Grains, greens, tahini dressing'},
+    {name:'Lentil soup',desc:'Hearty, high fiber, warming'},
+    {name:'Chicken burrito bowl',desc:'Rice, beans, chicken, salsa'}]},
+  {h:14,label:'2 PM',period:'Snack',items:[
+    {name:'Fresh fruit',desc:'Whatever is in season'},
+    {name:'Herbal tea & nuts',desc:'Light afternoon pick-me-up'},
+    {name:'Hummus & cucumber',desc:'Small bowl, olive oil, cracked pepper'}]},
+  {h:15,label:'3 PM',period:'Snack',items:[
+    {name:'Protein shake',desc:'Quick blend, on the go'},
+    {name:'Veggie sticks & guac',desc:'Cucumber, bell pepper, guacamole'},
+    {name:'Popcorn',desc:'Air-popped, lightly salted'}]},
+  {h:16,label:'4 PM',period:'Snack',items:[
+    {name:'Dark chocolate & almonds',desc:'A few squares, small handful'},
+    {name:'Fruit smoothie',desc:'Banana, berries, oat milk'},
+    {name:'Crackers & almond butter',desc:'Whole grain crackers, almond butter'}]},
+  {h:17,label:'5 PM',period:'Pre-dinner',items:[
+    {name:'Edamame',desc:'Steamed, lightly salted'},
+    {name:'Mixed nuts',desc:'Small handful'},
+    {name:'Sparkling water & citrus',desc:'Keeps you full before dinner'}]},
+  {h:18,label:'6 PM',period:'Dinner',items:[
+    {name:'Grilled salmon & greens',desc:'Salmon fillet, sauteed greens'},
+    {name:'Tofu & veggie stir-fry',desc:'Tofu, mixed vegetables, soy glaze'},
+    {name:'Pasta primavera',desc:'Seasonal vegetables, light sauce'}]},
+  {h:19,label:'7 PM',period:'Dinner',items:[
+    {name:'Roast chicken & vegetables',desc:'Herb-roasted chicken, root veg'},
+    {name:'Veggie curry & rice',desc:'Coconut curry, steamed rice'},
+    {name:'Steak & sweet potato',desc:'Grilled steak, mashed sweet potato'}]},
+  {h:20,label:'8 PM',period:'Light dinner',items:[
+    {name:'Soup & salad',desc:'Light broth soup, side salad'},
+    {name:'Grain bowl',desc:'Farro, roasted vegetables, olives'},
+    {name:'Baked fish',desc:'White fish, lemon, herbs'}]},
+  {h:21,label:'9 PM',period:'Evening',items:[
+    {name:'Herbal tea',desc:'Caffeine-free, calming'},
+    {name:'Small fruit bowl',desc:'Light and easy to digest'},
+    {name:'Coconut yogurt',desc:'Small serving, dairy-free'}]},
+  {h:22,label:'10 PM',period:'Night',items:[
+    {name:'Warm oat milk',desc:'Classic wind-down drink, dairy-free'},
+    {name:'Handful of nuts',desc:'Small portion, slow digesting'},
+    {name:'Banana',desc:'Light, potassium-rich'}]},
+  {h:23,label:'11 PM',period:'Night',items:[
+    {name:'Chamomile tea',desc:'Caffeine-free'},
+    {name:'Light crackers',desc:'A few, plain'},
+    {name:'Hummus cup',desc:'Small serving with veggie sticks'}]}
+];
+
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    const now = new Date();
+    const h = now.getHours();
+    const idx = h >= 6 ? Math.min(h - 6, RAW.length - 1) : RAW.length - 1;
+    this.state = { selA: idx, selB: idx, expandedC: idx, sharedWith: ['Alex'], shareCopied: false, dietary: ['Dairy-free'] };
+  }
+
+  mkRows(selIdx, nowIdx, key){
+    return RAW.map((d, i) => {
+      const isSel = i === selIdx, isNow = i === nowIdx;
+      return {
+        i, label: d.label, period: d.period, items: d.items, isSel, isNow,
+        select: () => this.setState({ [key]: i }),
+        dotBg: (isNow || isSel) ? '#0d0d0d' : '#d8d8d8',
+        dotShadow: isNow ? '0 0 0 3px rgba(13,13,13,.12)' : 'none',
+        labelColor: isSel ? '#0d0d0d' : '#8e8ea0',
+        labelWeight: isSel ? 700 : 500,
+        rowBg: isSel ? '#0d0d0d' : 'transparent',
+        textColor: isSel ? '#fff' : '#0d0d0d',
+        subColor: isSel ? 'rgba(255,255,255,.65)' : '#8e8ea0',
+        nowBadgeBg: isSel ? '#fff' : '#0d0d0d',
+        nowBadgeText: isSel ? '#0d0d0d' : '#fff'
+      };
+    });
+  }
+
+  renderVals(){
+    const now = new Date();
+    const h = now.getHours();
+    const nowIdx = h >= 6 ? Math.min(h - 6, RAW.length - 1) : RAW.length - 1;
+    const nowData = RAW[nowIdx];
+
+    const hoursA = this.mkRows(this.state.selA, nowIdx, 'selA');
+    const hoursB = this.mkRows(this.state.selB, nowIdx, 'selB');
+    const selectedA = { ...RAW[this.state.selA], isNow: this.state.selA === nowIdx };
+    const selectedB = { ...RAW[this.state.selB], isNow: this.state.selB === nowIdx };
+
+    const dataC = RAW.map((d, i) => {
+      const isExpanded = i === this.state.expandedC;
+      return {
+        i, label: d.label, period: d.period, items: d.items,
+        isNow: i === nowIdx, isExpanded,
+        chevronRotate: isExpanded ? 'rotate(90deg)' : 'none',
+        toggle: () => this.setState(s => ({ expandedC: s.expandedC === i ? -1 : i }))
+      };
+    });
+
+    const PLAN = [
+      { time: '7 AM', period: 'Breakfast', name: 'Avocado toast' },
+      { time: '12 PM', period: 'Lunch', name: 'Grilled chicken salad' },
+      { time: '3 PM', period: 'Snack', name: 'Plant protein shake' },
+      { time: '7 PM', period: 'Dinner', name: 'Roast chicken & vegetables' }
+    ];
+    const CONTACTS = ['Alex', 'Priya', 'Sam', 'Jordan'];
+    const contactRows = CONTACTS.map(name => {
+      const isShared = this.state.sharedWith.includes(name);
+      return {
+        name, initials: name[0], isShared,
+        bg: isShared ? '#0d0d0d' : '#fff',
+        border: isShared ? '#0d0d0d' : '#e5e5e5',
+        textColor: isShared ? '#fff' : '#0d0d0d',
+        avatarBg: isShared ? '#fff' : '#f0f0f0',
+        avatarColor: '#0d0d0d',
+        toggle: () => this.setState(s => ({
+          sharedWith: s.sharedWith.includes(name) ? s.sharedWith.filter(n => n !== name) : [...s.sharedWith, name]
+        }))
+      };
+    });
+    const onShare = () => {
+      this.setState({ shareCopied: true });
+      setTimeout(() => this.setState({ shareCopied: false }), 1500);
+    };
+
+    const DIETARY = ['Vegetarian', 'Vegan', 'Gluten-free', 'Dairy-free', 'Nut-free', 'Keto', 'Low-carb'];
+    const dietaryRows = DIETARY.map(name => {
+      const isOn = this.state.dietary.includes(name);
+      return {
+        name, isOn,
+        bg: isOn ? '#0d0d0d' : '#fff',
+        border: isOn ? '#0d0d0d' : '#e5e5e5',
+        textColor: isOn ? '#fff' : '#0d0d0d',
+        toggle: () => this.setState(s => ({
+          dietary: s.dietary.includes(name) ? s.dietary.filter(n => n !== name) : [...s.dietary, name]
+        }))
+      };
+    });
+
+    return {
+      hoursA, hoursB, dataC, selectedA, selectedB, nowData,
+      nowItemsTop: nowData.items.slice(0, 2),
+      planRows: PLAN, contactRows, onShare,
+      shareLabel: this.state.shareCopied ? 'Link copied ✓' : 'Share plan',
+      dietaryRows
+    };
+  }
+}
+</script>
+</body>
+</html>
